@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1
+
+- Add Install-Caddy -WithModule for custom builds with upstream xcaddy.
+- Accept multiple pinned or unpinned Go module paths, automatically verify xcaddy when necessary, validate registered modules and reuse matching custom binaries.
+- Keep custom builds isolated from stock Caddy, bundled ZIPs and the Gallery package.
+- Add a real plugin integration test and native Windows CI gate.
+
 ## v0.3
 
 - Add idempotent Install-Caddy with official stable Windows download, SHA-256 verification, architecture detection and WhatIf.
@@ -21,4 +28,5 @@ First public GitHub release.
 ## v0.1.0
 
 Local foundation and first complete native Caddy lifecycle tests.
+
 

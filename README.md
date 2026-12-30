@@ -34,6 +34,28 @@ provide two ZIPs: module-only and Windows x64 bundled with the official Caddy ex
 and its Apache 2.0 license. Unzip the `PSCaddy` folder into a module path or import
 its versioned manifest directly. The bundled binary is discovered automatically.
 
+## Custom Caddy builds
+
+PSCaddy can compile trusted Caddy plugins directly into a custom executable via
+[upstream xcaddy](https://github.com/caddyserver/xcaddy). Install a suitable Go
+toolchain first (Caddy 2.11.9 requires Go 1.26 or later). Example:
+
+```powershell
+Install-Caddy -Version 2.11.9 -WithModule github.com/caddy-dns/cloudflare@v0.2.4
+Get-CaddyModule | Where-Object module_name -eq 'dns.providers.cloudflare'
+```
+
+`-WithModule` accepts an array of Go module paths (optionally pinned with
+`@version`). PSCaddy uses xcaddy on PATH or downloads and verifies the official
+xcaddy 0.4.7 Windows binary; `-XcaddyPath` selects an existing tool explicitly.
+Only compile plugins you trust: their code becomes part of Caddy.
+
+Custom builds live in separate recipe-specific folders and do not overwrite
+stock or bundled binaries. Repeating an identical recipe reuses the verified
+binary. `-Force` rebuilds it. The chosen executable is used by PSCaddy for the
+current module session; repeat the install command or provide `-CaddyPath`
+after re-importing the module. Custom builds are never included in Gallery or
+standard GitHub distributions.
 ## Quick start
 
 With Caddy installed (via Install-Caddy, the bundled ZIP, or separately on PATH):
@@ -117,3 +139,4 @@ The bootstrap checks the SHA-256 digest of the official Windows binary. Local ge
 
 
 [PowerShell Gallery](https://www.powershellgallery.com/packages/PSCaddy) · [Documentation](https://ruchirchawdhry.github.io/PSCaddy/) · [Wiki](https://github.com/RuchirChawdhry/PSCaddy/wiki) · [Release feed](https://ruchirchawdhry.github.io/PSCaddy/feed.rss)
+

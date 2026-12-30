@@ -1,0 +1,18 @@
+name: Module documentation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  docs:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/powershell-module-pages.yml@038bfa3d5432c43c7719668443d2026bb1aa5ad5
+    with:
+      manifest-path: PSCaddy/PSCaddy.psd1
+      strict-help: false
+      rss: true
+      publish: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}

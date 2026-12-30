@@ -38,8 +38,7 @@ Stop-Caddy -AdminAddress 127.0.0.1:2020
 
 ```powershell
 $config = New-CaddyFileServerConfig -Root C:\www -Port 8080 -AdminPort 2020
-$config | ConvertTo-Json -Depth 100 | Set-Content ./caddy.json
-Start-Caddy -ConfigPath ./caddy.json -AdminAddress 127.0.0.1:2020
+$config | Start-Caddy -AdminAddress 127.0.0.1:2020
 
 New-CaddyResponseConfig -Body 'Hello from Caddy!' -Port 8080 -AdminPort 2020 |
     Set-CaddyConfig -AdminAddress 127.0.0.1:2020
@@ -49,6 +48,18 @@ Stop-Caddy -AdminAddress 127.0.0.1:2020
 
 Also available: `New-CaddyReverseProxyConfig -Upstream 127.0.0.1:3000 -Port 8080`. Recipes bind only to loopback, use plain HTTP, and disable autosave. Native custom configurations retain Caddy's own semantics. Never expose the admin endpoint to untrusted clients. Changes made through the live admin API do not edit a source Caddyfile.
 
+## PowerShell object configuration
+
+`Get-CaddyConfig` returns the same kind of native PowerShell object whether reading
+the live instance, a Caddyfile, or a JSON file. File conversion is internal.
+
+```powershell
+$config = Get-CaddyConfig -Path ./Caddyfile
+$config | Start-Caddy
+$live = Get-CaddyConfig
+$live | Set-CaddyConfig
+Get-CaddyConfig -ApiPath apps/http
+```
 ## Local development
 
 ```powershell
@@ -60,4 +71,5 @@ task dogfood
 The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. The project is not published yet.
 
 [Caddy command line](https://caddyserver.com/docs/command-line) · [Caddy admin API](https://caddyserver.com/docs/api)
+
 

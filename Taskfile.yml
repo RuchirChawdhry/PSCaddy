@@ -16,3 +16,5 @@ tasks:
     desc: Run a loopback-only end-to-end smoke test
     cmds:
       - pwsh -NoProfile -File tests/Invoke-Dogfood.ps1
+      - pwsh -NoProfile -File tests/Invoke-PSObjectDogfood.ps1
+

@@ -13,6 +13,7 @@
 #>
 
 $moduleRoot = $PSScriptRoot
+$PSCaddyInstalledPath = $null
 
 # Dot-source private helpers first, in deterministic name order.
 $privateScripts = Get-ChildItem -Path (Join-Path $moduleRoot 'Private') -Filter *.ps1 -Recurse -File |
@@ -29,3 +30,4 @@ foreach ($script in $publicScripts) {
 }
 
 Set-Alias -Name Reload-Caddy -Value Update-CaddyConfig -Scope Script
+

@@ -3,7 +3,7 @@
     RootModule        = 'PSCaddy.psm1'
 
     # Version of this module.
-    ModuleVersion     = '0.3.0'
+    ModuleVersion     = '0.3.1'
 
     # ID used to uniquely identify this module
     GUID              = 'c96c1b8c-19e2-4afe-856c-7280e67273b3'
@@ -65,10 +65,11 @@
             # IconUri = ''
 
             # ReleaseNotes of this module
-            ReleaseNotes = 'v0.3: verified idempotent Caddy installation and bundled or slim ZIP distributions, alongside object-first configuration.'
+            ReleaseNotes = 'v0.3.1: Install-Caddy -WithModule builds custom Caddy executables with xcaddy, preserving stock and bundled distributions.'
         }
     }
 }
+
 
 
 

@@ -53,11 +53,17 @@ function Reload-Caddy {
     Test-PSCaddyAdminLoopback -AdminAddress $AdminAddress | Out-Null
 
     $configFullPath = (Resolve-Path -LiteralPath $ConfigPath).Path
-    $adapter = if ((Split-Path $configFullPath -Extension) -eq '.json') { 'json' } else { 'caddyfile' }
 
     if ($PSCmdlet.ShouldProcess("Caddy ($AdminAddress)", "Reload with config '$configFullPath'")) {
         try {
-            $reloadArgs = @('reload', '--config', $configFullPath, '--adapter', $adapter, '--address', $AdminAddress)
+            $ext = [System.IO.Path]::GetExtension($configFullPath).ToLower()
+            if ($ext -eq '.json') {
+                # JSON is native to Caddy; omit --adapter entirely
+                $reloadArgs = @('reload', '--config', $configFullPath, '--address', $AdminAddress)
+            }
+            else {
+                $reloadArgs = @('reload', '--config', $configFullPath, '--adapter', 'caddyfile', '--address', $AdminAddress)
+            }
             $output = & $exe @reloadArgs 2>&1
 
             if ($LASTEXITCODE -ne 0) {

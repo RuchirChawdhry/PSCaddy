@@ -13,6 +13,10 @@
     Native Caddy configuration object, including output from New-CaddyResponseConfig.
 .PARAMETER AdminAddress
     Expected loopback administration address; must match the config.
+.PARAMETER CaddyPath
+    Explicit path to the official caddy.exe executable. Defaults to PATH lookup.
+.PARAMETER TimeoutSec
+    Maximum number of seconds to wait for the local administration endpoint.
 .PARAMETER LogDirectory
     Directory for an isolated launch's config and logs. Defaults to the system temporary directory.
 .EXAMPLE
@@ -90,3 +94,4 @@ function Start-Caddy {
         } finally { $p.Dispose() }
     }
 }
+

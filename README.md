@@ -26,6 +26,16 @@ Pass `-CaddyPath` to native commands if Caddy is not on PATH, and `-AdminAddress
 
 ## Local configuration recipes
 
+Start Caddy directly from a PowerShell object, without writing a Caddyfile or JSON yourself:
+
+```powershell
+New-CaddyResponseConfig -Body 'Hello!' -Port 8080 -AdminPort 2020 |
+    Start-Caddy -AdminAddress 127.0.0.1:2020
+Stop-Caddy -AdminAddress 127.0.0.1:2020
+```
+
+`Start-Caddy` runs the real Caddy executable in the background, waits for its local administration endpoint, and returns the process ID and log directory. It rejects duplicate starts on an occupied admin port. 
+
 ```powershell
 $config = New-CaddyFileServerConfig -Root C:\www -Port 8080 -AdminPort 2020
 $config | ConvertTo-Json -Depth 100 | Set-Content ./caddy.json
@@ -50,3 +60,4 @@ task dogfood
 The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. The project is not published yet.
 
 [Caddy command line](https://caddyserver.com/docs/command-line) · [Caddy admin API](https://caddyserver.com/docs/api)
+

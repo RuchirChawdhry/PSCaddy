@@ -50,4 +50,24 @@ finally {
         Wait-CaddyStopped $address
     }
 }
+$run = $null
+try {
+    $run = New-CaddyResponseConfig -Body 'pipeline-start' -Port $web -AdminPort $admin |
+        Start-Caddy @native -LogDirectory (Join-Path $folder 'logs') -Confirm:$false
+    Assert-PSCaddy ($run.ProcessId -gt 0) 'Direct object pipeline starts native Caddy without manual JSON'
+    Assert-PSCaddy ((Invoke-RestMethod $url -TimeoutSec 5 -NoProxy) -eq 'pipeline-start') 'Object pipeline serves exact response'
+    $rejected = $false
+    try {
+        New-CaddyResponseConfig -Body duplicate -Port $web -AdminPort $admin |
+            Start-Caddy @native -Confirm:$false | Out-Null
+    } catch { $rejected = $_.Exception.Message -match 'already in use' }
+    Assert-PSCaddy $rejected 'Duplicate start rejects occupied admin port'
+} finally {
+    if ($run) {
+        Stop-Caddy @native -Confirm:$false | Out-Null
+        Wait-CaddyStopped $address
+    }
+}
+Assert-PSCaddy (-not (Get-Process -Id $run.ProcessId -ErrorAction SilentlyContinue)) 'Exact child process exited'
 Write-Host 'PSCaddy live dogfood complete.'
+

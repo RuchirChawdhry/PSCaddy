@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3
+
+- Add idempotent Install-Caddy with official stable Windows download, SHA-256 verification, architecture detection and WhatIf.
+- Automatically discover explicit, bundled, managed and PATH executables through one resolver.
+- Provide two GitHub release ZIPs: module-only and Windows x64 bundled with Caddy 2.11.9 and its upstream license.
+- PowerShell Gallery remains module-only.
+
 ## v0.2
 
 First public GitHub release.
@@ -14,3 +21,4 @@ First public GitHub release.
 ## v0.1.0
 
 Local foundation and first complete native Caddy lifecycle tests.
+

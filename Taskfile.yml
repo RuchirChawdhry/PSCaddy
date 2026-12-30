@@ -19,3 +19,8 @@ tasks:
       - pwsh -NoProfile -File tests/Invoke-PSObjectDogfood.ps1
 
       - pwsh -NoProfile -File tests/Invoke-InstallDogfood.ps1
+
+  dogfood:custom:
+    desc: Build and exercise a real Caddy plugin using Go and xcaddy
+    cmds:
+      - pwsh -NoProfile -File tests/Invoke-CustomBuildDogfood.ps1

@@ -28,7 +28,6 @@
         'Get-CaddyVersion'
         'Get-CaddyModule'
         'Test-CaddyConfig'
-        'ConvertTo-CaddyJson'
         'Format-CaddyConfig'
         'Start-Caddy'
         'Stop-Caddy'

@@ -24,7 +24,7 @@ try {
     Assert-PSCaddy ((Invoke-RestMethod $url -TimeoutSec 5) -eq 'dogfood-one') 'Real HTTP response after start'
     Assert-PSCaddy ((Get-CaddyStatus -AdminAddress $address).Running) 'Status reports live admin API'
     $null = Get-CaddyConfig -AdminAddress $address
-    $route = Get-CaddyConfig -AdminAddress $address -Path 'apps/http/servers/local'
+    $route = Get-CaddyConfig -AdminAddress $address -ApiPath 'apps/http/servers/local'
     Assert-PSCaddy ($route.listen[0] -eq "127.0.0.1:$web") 'Granular configuration query returns actual listener'
     New-CaddyResponseConfig -Body 'dogfood-two' -Port $web -AdminPort $admin |
         Set-CaddyConfig -AdminAddress $address -Confirm:$false | Out-Host

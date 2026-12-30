@@ -13,7 +13,7 @@ Import-Module ./PSCaddy/PSCaddy.psd1
 Get-CaddyVersion
 Get-CaddyModule | Where-Object module_name -like 'http.handlers.*'
 Test-CaddyConfig ./Caddyfile
-ConvertTo-CaddyJson ./Caddyfile
+Get-CaddyConfig -Path ./Caddyfile
 Format-CaddyConfig ./Caddyfile
 Start-Caddy -ConfigPath ./Caddyfile
 Get-CaddyStatus

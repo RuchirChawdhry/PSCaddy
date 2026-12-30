@@ -1,5 +1,52 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="64" height="64" alt="PSCaddy">
 
 # PSCaddy
 
-Created in [T3 Code](https://t3.codes).
+A PowerShell 7 interface for the official Caddy 2 web server on Windows 11. PSCaddy calls the existing native executable and local administration API; it does not implement a server, bundle Caddy, install services or change certificate trust.
+
+## Quick start
+
+Install Caddy separately from https://caddyserver.com/docs/install (or run the repository's `task setup:test` for an isolated official test binary). With caddy.exe on PATH:
+
+```powershell
+Import-Module ./PSCaddy/PSCaddy.psd1
+Get-CaddyVersion
+Get-CaddyModule | Where-Object module_name -like 'http.handlers.*'
+Test-CaddyConfig ./Caddyfile
+ConvertTo-CaddyJson ./Caddyfile
+Format-CaddyConfig ./Caddyfile
+Start-Caddy -ConfigPath ./Caddyfile
+Get-CaddyStatus
+Get-CaddyConfig
+Update-CaddyConfig -ConfigPath ./Caddyfile  # Alias: Reload-Caddy
+Stop-Caddy
+```
+
+Pass `-CaddyPath` to native commands if Caddy is not on PATH, and `-AdminAddress 127.0.0.1:2020` to target an explicitly configured alternate local admin port. Use a separate config and free ports when experimenting. For Windows services, manage Caddy with an external service manager and reload via its administration API.
+
+## Local configuration recipes
+
+```powershell
+$config = New-CaddyFileServerConfig -Root C:\www -Port 8080 -AdminPort 2020
+$config | ConvertTo-Json -Depth 100 | Set-Content ./caddy.json
+Start-Caddy -ConfigPath ./caddy.json -AdminAddress 127.0.0.1:2020
+
+New-CaddyResponseConfig -Body 'Hello from Caddy!' -Port 8080 -AdminPort 2020 |
+    Set-CaddyConfig -AdminAddress 127.0.0.1:2020
+
+Stop-Caddy -AdminAddress 127.0.0.1:2020
+```
+
+Also available: `New-CaddyReverseProxyConfig -Upstream 127.0.0.1:3000 -Port 8080`. Recipes bind only to loopback, use plain HTTP, and disable autosave. Native custom configurations retain Caddy's own semantics. Never expose the admin endpoint to untrusted clients. Changes made through the live admin API do not edit a source Caddyfile.
+
+## Local development
+
+```powershell
+task setup:test
+task test
+task dogfood
+```
+
+The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. The project is not published yet.
+
+[Caddy command line](https://caddyserver.com/docs/command-line) · [Caddy admin API](https://caddyserver.com/docs/api)

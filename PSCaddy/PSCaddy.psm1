@@ -27,3 +27,5 @@ $publicScripts = Get-ChildItem -Path (Join-Path $moduleRoot 'Public') -Filter *.
 foreach ($script in $publicScripts) {
     . $script.FullName
 }
+
+Set-Alias -Name Reload-Caddy -Value Update-CaddyConfig -Scope Script

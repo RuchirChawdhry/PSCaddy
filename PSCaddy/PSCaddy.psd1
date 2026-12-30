@@ -32,7 +32,7 @@
         'Format-CaddyConfig'
         'Start-Caddy'
         'Stop-Caddy'
-        'Reload-Caddy'
+        'Update-CaddyConfig'
         'Get-CaddyStatus'
         'Get-CaddyConfig'
         'Set-CaddyConfig'
@@ -48,7 +48,7 @@
     VariablesToExport = @()
 
     # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an explicit list if needed.
-    AliasesToExport   = @()
+    AliasesToExport   = @('Reload-Caddy')
 
     # Private data to pass to the module specified in RootModule/ModuleToProcess. This may also contain a PSData hashtable with additional module metadata used by PowerShell.
     PrivateData       = @{
@@ -68,4 +68,5 @@
         }
     }
 }
+
 

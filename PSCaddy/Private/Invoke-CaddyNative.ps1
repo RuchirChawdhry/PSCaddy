@@ -19,7 +19,8 @@ function Invoke-CaddyNative {
         [string[]] $ArgumentList,
 
         # Explicit path to caddy.exe. If omitted, resolved from PATH.
-        [string] $CaddyPath
+        [string] $CaddyPath,
+        [switch] $AcceptFormatDifference
     )
 
     $resolvedPath = $CaddyPath
@@ -62,10 +63,11 @@ function Invoke-CaddyNative {
     $exitCode = $process.ExitCode
     $process.Dispose()
 
-    if ($exitCode -ne 0) {
+    if ($exitCode -ne 0 -and -not ($AcceptFormatDifference -and $exitCode -eq 1 -and $stdout -and $stderr -match 'Caddyfile input is not formatted')) {
         $detail = if (-not [string]::IsNullOrWhiteSpace($stderr)) { $stderr.Trim() } else { $stdout.Trim() }
         throw "caddy.exe exited with code $exitCode. $detail"
     }
 
     return $stdout
 }
+

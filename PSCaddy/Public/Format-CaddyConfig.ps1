@@ -48,5 +48,6 @@ function Format-CaddyConfig {
         return
     }
 
-    Invoke-CaddyNative -ArgumentList @('fmt', $resolved) -CaddyPath $CaddyPath
+    Invoke-CaddyNative -ArgumentList @('fmt', $resolved) -CaddyPath $CaddyPath -AcceptFormatDifference
 }
+

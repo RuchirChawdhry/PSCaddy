@@ -21,12 +21,12 @@
     Timeout in seconds for admin API operations. Default is 30.
 
 .EXAMPLE
-    Reload-Caddy -ConfigPath 'C:\apps\Caddyfile'
+    Update-CaddyConfig -ConfigPath 'C:\apps\Caddyfile'
 
 .EXAMPLE
-    Reload-Caddy -ConfigPath 'C:\apps\caddy.json' -AdminAddress '127.0.0.1:2019'
+    Update-CaddyConfig -ConfigPath 'C:\apps\caddy.json' -AdminAddress '127.0.0.1:2019'
 #>
-function Reload-Caddy {
+function Update-CaddyConfig {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)]
@@ -82,3 +82,4 @@ function Reload-Caddy {
         }
     }
 }
+

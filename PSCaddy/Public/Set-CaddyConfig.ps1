@@ -56,6 +56,7 @@ function Set-CaddyConfig {
         [int]$TimeoutSec = 30
     )
 
+    process {
     Test-PSCaddyAdminLoopback -AdminAddress $AdminAddress | Out-Null
 
     $apiPath = if ($Path) {
@@ -90,4 +91,6 @@ function Set-CaddyConfig {
             throw "Failed to set Caddy config: $($_.Exception.Message)"
         }
     }
+    }
 }
+

@@ -1,15 +1,28 @@
-<img src="assets/icon.svg" width="64" height="64" alt="PSCaddy">
+<img src="assets/logo.svg" width="100" height="100" alt="PSCaddy logo">
 
 # PSCaddy
 
 A PowerShell 7 interface for the official Caddy 2 web server on Windows 11. PSCaddy calls the existing native executable and local administration API; it does not implement a server, bundle Caddy, install services or change certificate trust.
+
+[![PowerShell Gallery](https://img.shields.io/powershellgallery/v/PSCaddy)](https://www.powershellgallery.com/packages/PSCaddy)
+[![Windows validation](https://github.com/RuchirChawdhry/PSCaddy/actions/workflows/ci.yml/badge.svg)](https://github.com/RuchirChawdhry/PSCaddy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+## Install
+
+```powershell
+Install-PSResource -Name PSCaddy -Scope CurrentUser
+Import-Module PSCaddy
+```
+
+Install upstream [Caddy 2](https://caddyserver.com/docs/install) separately; PSCaddy does not include the server binary.
 
 ## Quick start
 
 Install Caddy separately from https://caddyserver.com/docs/install (or run the repository's `task setup:test` for an isolated official test binary). With caddy.exe on PATH:
 
 ```powershell
-Import-Module ./PSCaddy/PSCaddy.psd1
+Import-Module PSCaddy
 Get-CaddyVersion
 Get-CaddyModule | Where-Object module_name -like 'http.handlers.*'
 Test-CaddyConfig ./Caddyfile
@@ -84,4 +97,7 @@ The bootstrap checks the SHA-256 digest of the official Windows binary. Local ge
 - wiki/: wiki source.
 
 [MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+
+
+[PowerShell Gallery](https://www.powershellgallery.com/packages/PSCaddy) · [Documentation](https://ruchirchawdhry.github.io/PSCaddy/) · [Wiki](https://github.com/RuchirChawdhry/PSCaddy/wiki) · [Release feed](https://ruchirchawdhry.github.io/PSCaddy/feed.rss)
 

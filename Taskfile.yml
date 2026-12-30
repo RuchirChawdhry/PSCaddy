@@ -1,0 +1,18 @@
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+  setup:test:
+    desc: Obtain the official Windows Caddy binary for local testing
+    cmds:
+      - pwsh -NoProfile -File scripts/Get-TestCaddy.ps1
+  test:
+    desc: Run the PowerShell 7 module tests
+    cmds:
+      - pwsh -NoProfile -File tests/Test-PSCaddy.ps1
+  dogfood:
+    desc: Run a loopback-only end-to-end smoke test
+    cmds:
+      - pwsh -NoProfile -File tests/Invoke-Dogfood.ps1

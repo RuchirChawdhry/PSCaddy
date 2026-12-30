@@ -3,7 +3,7 @@
     RootModule        = 'PSCaddy.psm1'
 
     # Version of this module.
-    ModuleVersion     = '0.2.0'
+    ModuleVersion     = '0.3.0'
 
     # ID used to uniquely identify this module
     GUID              = 'c96c1b8c-19e2-4afe-856c-7280e67273b3'
@@ -26,6 +26,7 @@
 
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an explicit list if needed.
     FunctionsToExport = @(
+        'Install-Caddy'
         'Get-CaddyVersion'
         'Get-CaddyModule'
         'Test-CaddyConfig'
@@ -64,10 +65,11 @@
             # IconUri = ''
 
             # ReleaseNotes of this module
-            ReleaseNotes = 'v0.2: unified PowerShell object configuration, live updates, static file servers, reverse proxies and reliable Windows lifecycle.'
+            ReleaseNotes = 'v0.3: verified idempotent Caddy installation and bundled or slim ZIP distributions, alongside object-first configuration.'
         }
     }
 }
+
 
 
 

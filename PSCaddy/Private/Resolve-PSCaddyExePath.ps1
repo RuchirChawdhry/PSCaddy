@@ -1,46 +1,30 @@
-<#
-.SYNOPSIS
-    Resolves the path to caddy.exe from an explicit path or the system PATH.
+function Get-PSCaddyManagedDirectory {
+    Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'PSCaddy/bin'
+}
 
-.DESCRIPTION
-    Internal helper for the PSCaddy module. Resolves the caddy.exe binary path
-    using the provided -CaddyPath if given, otherwise searches the system PATH.
-    Throws a terminating error if caddy.exe cannot be found.
+function Find-PSCaddyExePath {
+    [CmdletBinding()]
+    param()
+    # A custom installation selected during this module session is preferred.
+    foreach ($candidate in @($script:PSCaddyInstalledPath, (Join-Path $script:moduleRoot 'bin/caddy.exe'), (Join-Path (Get-PSCaddyManagedDirectory) 'caddy.exe'))) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+            return (Resolve-Path -LiteralPath $candidate).ProviderPath
+        }
+    }
+    $command = Get-Command -Name caddy.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return $command.Source }
+}
 
-.PARAMETER CaddyPath
-    Optional explicit path to caddy.exe. If not provided, searches PATH.
-
-.OUTPUTS
-    System.String - Full path to caddy.exe.
-
-.EXAMPLE
-    $exe = Resolve-PSCaddyExePath -CaddyPath 'C:\tools\caddy.exe'
-#>
 function Resolve-PSCaddyExePath {
     [CmdletBinding()]
-    param(
-        [Parameter(Mandatory = $false)]
-        [string]$CaddyPath
-    )
-
+    param([string]$CaddyPath)
     if ($CaddyPath) {
         if (Test-Path -LiteralPath $CaddyPath -PathType Leaf) {
-            return (Resolve-Path -LiteralPath $CaddyPath).Path
+            return (Resolve-Path -LiteralPath $CaddyPath).ProviderPath
         }
         throw "Specified CaddyPath '$CaddyPath' does not exist or is not a file."
     }
-
-    $caddy = Get-Command -Name 'caddy.exe' -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -ExpandProperty Source
-
-    if (-not $caddy) {
-        $caddy = Get-Command -Name 'caddy' -ErrorAction SilentlyContinue |
-            Select-Object -First 1 -ExpandProperty Source
-    }
-
-    if (-not $caddy) {
-        throw 'caddy.exe not found on PATH. Specify -CaddyPath explicitly.'
-    }
-
-    return $caddy
+    $exe = Find-PSCaddyExePath
+    if (-not $exe) { throw 'Caddy executable not found. Run Install-Caddy or specify -CaddyPath.' }
+    return $exe
 }

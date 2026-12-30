@@ -18,3 +18,4 @@ tasks:
       - pwsh -NoProfile -File tests/Invoke-Dogfood.ps1
       - pwsh -NoProfile -File tests/Invoke-PSObjectDogfood.ps1
 
+      - pwsh -NoProfile -File tests/Invoke-InstallDogfood.ps1

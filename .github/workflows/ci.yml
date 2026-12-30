@@ -32,6 +32,10 @@ jobs:
       - name: Object configuration dogfood
         shell: pwsh
         run: ./tests/Invoke-PSObjectDogfood.ps1
-      - name: Verify release ZIP
+      - name: Installer dogfood
+        shell: pwsh
+        run: ./tests/Invoke-InstallDogfood.ps1
+      - name: Verify both release ZIPs
         shell: pwsh
         run: ./scripts/Build-Release.ps1
+

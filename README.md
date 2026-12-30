@@ -2,7 +2,7 @@
 
 # PSCaddy
 
-A PowerShell 7 interface for the official Caddy 2 web server on Windows 11. PSCaddy calls the existing native executable and local administration API; it does not implement a server, bundle Caddy, install services or change certificate trust.
+A PowerShell 7 interface for the official Caddy 2 web server on Windows 11. PSCaddy calls the existing native executable and local administration API; it does not implement a server, install services or change certificate trust. The Gallery package does not bundle Caddy.
 
 [![PowerShell Gallery](https://img.shields.io/powershellgallery/v/PSCaddy)](https://www.powershellgallery.com/packages/PSCaddy)
 [![Windows validation](https://github.com/RuchirChawdhry/PSCaddy/actions/workflows/ci.yml/badge.svg)](https://github.com/RuchirChawdhry/PSCaddy/actions/workflows/ci.yml)
@@ -15,11 +15,28 @@ Install-PSResource -Name PSCaddy -Scope CurrentUser
 Import-Module PSCaddy
 ```
 
-Install upstream [Caddy 2](https://caddyserver.com/docs/install) separately; PSCaddy does not include the server binary.
+The Gallery module is lightweight. Install the official Caddy executable explicitly:
+
+```powershell
+Install-Caddy
+Get-CaddyVersion
+```
+
+`Install-Caddy` reuses an existing executable or downloads the matching stable Windows
+binary, verifies the official archive's SHA-256 digest, and installs under your
+current user's local application data. Specify `-Version` for a pinned binary,
+`-InstallDirectory` for a custom folder or `-WhatIf` to preview. A custom folder
+is selected for the current module session; pass `-CaddyPath` in subsequent sessions.
+No administrator access, PATH modification or import-time download.
+
+Alternatively the [GitHub releases](https://github.com/RuchirChawdhry/PSCaddy/releases)
+provide two ZIPs: module-only and Windows x64 bundled with the official Caddy executable
+and its Apache 2.0 license. Unzip the `PSCaddy` folder into a module path or import
+its versioned manifest directly. The bundled binary is discovered automatically.
 
 ## Quick start
 
-Install Caddy separately from https://caddyserver.com/docs/install (or run the repository's `task setup:test` for an isolated official test binary). With caddy.exe on PATH:
+With Caddy installed (via Install-Caddy, the bundled ZIP, or separately on PATH):
 
 ```powershell
 Import-Module PSCaddy
@@ -81,7 +98,7 @@ task test
 task dogfood
 ```
 
-The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. Download a versioned module ZIP from the [GitHub releases](https://github.com/RuchirChawdhry/PSCaddy/releases).
+The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. Download either a lightweight or standalone versioned module ZIP from the [GitHub releases](https://github.com/RuchirChawdhry/PSCaddy/releases).
 
 [Caddy command line](https://caddyserver.com/docs/command-line) · [Caddy admin API](https://caddyserver.com/docs/api)
 
@@ -100,4 +117,3 @@ The bootstrap checks the SHA-256 digest of the official Windows binary. Local ge
 
 
 [PowerShell Gallery](https://www.powershellgallery.com/packages/PSCaddy) · [Documentation](https://ruchirchawdhry.github.io/PSCaddy/) · [Wiki](https://github.com/RuchirChawdhry/PSCaddy/wiki) · [Release feed](https://ruchirchawdhry.github.io/PSCaddy/feed.rss)
-

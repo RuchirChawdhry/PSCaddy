@@ -23,22 +23,7 @@ function Invoke-CaddyNative {
         [switch] $AcceptFormatDifference
     )
 
-    $resolvedPath = $CaddyPath
-    if ([string]::IsNullOrWhiteSpace($resolvedPath)) {
-        $resolvedPath = (Get-Command -Name caddy.exe -CommandType Application -ErrorAction SilentlyContinue).Source
-        if ([string]::IsNullOrWhiteSpace($resolvedPath)) {
-            $resolvedPath = (Get-Command -Name caddy -CommandType Application -ErrorAction SilentlyContinue).Source
-        }
-        if ([string]::IsNullOrWhiteSpace($resolvedPath)) {
-            throw 'Caddy CLI not found. Install caddy.exe and ensure it is on PATH, or pass -CaddyPath explicitly.'
-        }
-    }
-    # Resolve to an absolute path so a relative -CaddyPath works regardless
-    # of the child process working directory.
-    $resolvedPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($resolvedPath)
-    if (-not (Test-Path -LiteralPath $resolvedPath -PathType Leaf)) {
-        throw "Caddy executable not found: $resolvedPath"
-    }
+    $resolvedPath = Resolve-PSCaddyExePath -CaddyPath $CaddyPath
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName = $resolvedPath
@@ -70,4 +55,5 @@ function Invoke-CaddyNative {
 
     return $stdout
 }
+
 

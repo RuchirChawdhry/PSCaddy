@@ -7,7 +7,7 @@ $null = Test-ModuleManifest -Path $module
 Import-Module $module -Force
 $caddy = Get-TestBinary
 $exports = @(Get-Command -Module PSCaddy | Select-Object -ExpandProperty Name)
-$expected = 'Get-CaddyVersion','Get-CaddyModule','Test-CaddyConfig','Format-CaddyConfig','Start-Caddy','Stop-Caddy','Update-CaddyConfig','Reload-Caddy','Get-CaddyStatus','Get-CaddyConfig','Set-CaddyConfig','New-CaddyFileServerConfig','New-CaddyReverseProxyConfig','New-CaddyResponseConfig'
+$expected = 'Install-Caddy','Get-CaddyVersion','Get-CaddyModule','Test-CaddyConfig','Format-CaddyConfig','Start-Caddy','Stop-Caddy','Update-CaddyConfig','Reload-Caddy','Get-CaddyStatus','Get-CaddyConfig','Set-CaddyConfig','New-CaddyFileServerConfig','New-CaddyReverseProxyConfig','New-CaddyResponseConfig'
 Assert-PSCaddy (@(Compare-Object $expected $exports).Count -eq 0) 'Only intended public functions exported'
 Assert-PSCaddy (-not ($exports -contains 'ConvertTo-CaddyJson')) 'ConvertTo-CaddyJson is not exported'
 Assert-PSCaddy ((Get-CaddyVersion -CaddyPath $caddy).Major -ge 2) 'Official Caddy 2 version parsed'
@@ -73,3 +73,4 @@ foreach ($fixture in $fixtures) {
     Assert-PSCaddy (Test-CaddyConfig -Path $p -CaddyPath $caddy) 'Recipe accepted by actual Caddy validator'
 }
 Write-Host 'PSCaddy validation complete.'
+

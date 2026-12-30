@@ -1,109 +1,92 @@
 <#
 .SYNOPSIS
-    Starts a Caddy server instance with an explicit configuration.
-
+    Starts official Caddy with an explicit configuration on Windows.
 .DESCRIPTION
-    Starts caddy.exe in the background using the official 'caddy start' command.
-    Requires an explicit configuration file (Caddyfile or JSON). Does not
-    automatically resume previous configurations or start without config.
-    The admin address is determined by the config file; it must match the
-    requested -AdminAddress. Refuses to start if an endpoint is already
-    active at that address. Supports ShouldProcess for state-changing operations.
-
+    Uses the native caddy run command in a hidden background process.
+    Waits for the matching loopback admin endpoint and exposes its PID and logs.
+    No Windows service or certificate trust changes are made by PSCaddy.
+    Caddy itself follows the supplied configuration; use plain HTTP recipes
+    for isolated experiments.
 .PARAMETER ConfigPath
-    Path to the Caddyfile or JSON configuration file. Required.
-
-.PARAMETER CaddyPath
-    Optional explicit path to caddy.exe. If not provided, searches PATH.
-
+    Path to a valid Caddyfile or JSON config.
+.PARAMETER Config
+    Native Caddy configuration object, including output from New-CaddyResponseConfig.
 .PARAMETER AdminAddress
-    Expected admin API address in host:port format. Default is '127.0.0.1:2019'.
-    Must match the address defined in the config file. Only loopback
-    addresses are allowed.
-
-.PARAMETER TimeoutSec
-    Timeout in seconds for admin API operations. Default is 30.
-
+    Expected loopback administration address; must match the config.
+.PARAMETER LogDirectory
+    Directory for an isolated launch's config and logs. Defaults to the system temporary directory.
 .EXAMPLE
-    Start-Caddy -ConfigPath 'C:\apps\Caddyfile'
-
+    Start-Caddy -ConfigPath ./Caddyfile
 .EXAMPLE
-    Start-Caddy -ConfigPath 'C:\apps\caddy.json' -CaddyPath 'C:\tools\caddy.exe'
+    New-CaddyResponseConfig -Body Hello -Port 8080 -AdminPort 2020 |
+        Start-Caddy -AdminAddress 127.0.0.1:2020
 #>
 function Start-Caddy {
-    [CmdletBinding(SupportsShouldProcess = $true)]
+    [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName='File')]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory, Position=0, ParameterSetName='File')]
         [string]$ConfigPath,
-
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory, ValueFromPipeline, ParameterSetName='Object')]
+        [object]$Config,
         [string]$CaddyPath,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateNotNullOrEmpty()]
-        [string]$AdminAddress = '127.0.0.1:2019',
-
-        [Parameter(Mandatory = $false)]
-        [ValidateRange(1, 300)]
-        [int]$TimeoutSec = 30
+        [string]$AdminAddress='127.0.0.1:2019',
+        [ValidateRange(1,300)][int]$TimeoutSec=30,
+        [string]$LogDirectory
     )
-
-    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
-        throw "ConfigPath '$ConfigPath' does not exist or is not a file."
-    }
-
-    $exe = Resolve-PSCaddyExePath -CaddyPath $CaddyPath
-    Test-PSCaddyAdminLoopback -AdminAddress $AdminAddress | Out-Null
-
-    $configFullPath = (Resolve-Path -LiteralPath $ConfigPath).Path
-
-    # Extract admin address from config and verify it matches the requested address
-    $configAdminAddress = Get-PSCaddyConfigAdminAddress -ConfigPath $configFullPath
-
-    # Normalize localhost and 127.0.0.1 for comparison
-    $normalize = {
-        param([string]$addr)
-        $addr -replace '^localhost:', '127.0.0.1:' -replace '^::1:', '127.0.0.1:'
-    }
-    $requested = & $normalize $AdminAddress
-    $fromConfig = & $normalize $configAdminAddress
-
-    if ($requested -ne $fromConfig) {
-        throw "Config admin address '$configAdminAddress' does not match requested AdminAddress '$AdminAddress'. Update the config file or the -AdminAddress parameter."
-    }
-
-    # Refuse to start if an endpoint is already active at this address
-    if (Test-PSCaddyAdminEndpointActive -AdminAddress $AdminAddress -TimeoutSec 3) {
-        throw "A Caddy instance is already running at '$AdminAddress'. Refusing to start a duplicate. Stop the existing instance first."
-    }
-
-    if ($PSCmdlet.ShouldProcess("Caddy ($AdminAddress)", "Start with config '$configFullPath'")) {
+    process {
+        $exe = Resolve-PSCaddyExePath -CaddyPath $CaddyPath
+        $null = Test-PSCaddyAdminLoopback -AdminAddress $AdminAddress
+        if ($PSCmdlet.ParameterSetName -eq 'File') {
+            $path = (Resolve-Path -LiteralPath $ConfigPath -ErrorAction Stop).ProviderPath
+            $actual = Get-PSCaddyConfigAdminAddress -ConfigPath $path -CaddyPath $exe
+        } else {
+            if ($Config -is [string]) { throw 'Pass a native config object, not JSON text.' }
+            if ($Config.admin.disabled) { throw 'The configuration disables the Caddy admin API.' }
+            $actual = if ($Config.admin.listen) { [string]$Config.admin.listen } else { 'localhost:2019' }
+        }
+        $normalize = { param($a) $a -replace '^localhost:', '127.0.0.1:' }
+        if ((& $normalize $actual) -ne (& $normalize $AdminAddress)) {
+            throw "Config admin address '$actual' does not match '$AdminAddress'."
+        }
+        if (-not $PSCmdlet.ShouldProcess("Caddy ($AdminAddress)", 'Start native Caddy')) { return }
+        $uri = [uri]"http://$AdminAddress"
+        $client = [Net.Sockets.TcpClient]::new()
         try {
-            $ext = [System.IO.Path]::GetExtension($configFullPath).ToLower()
-            if ($ext -eq '.json') {
-                # JSON is native to Caddy; omit --adapter entirely
-                $startArgs = @('start', '--config', $configFullPath)
-            }
-            else {
-                $startArgs = @('start', '--config', $configFullPath, '--adapter', 'caddyfile')
-            }
-            $output = & $exe @startArgs 2>&1
-
-            if ($LASTEXITCODE -ne 0) {
-                throw "caddy start failed with exit code ${LASTEXITCODE}: $output"
-            }
-
-            Write-Verbose "Caddy started successfully using $exe"
-            return [PSCustomObject]@{
-                Status       = 'Started'
-                CaddyPath    = $exe
-                ConfigPath   = $configFullPath
-                AdminAddress = $AdminAddress
-            }
+            $attempt = $client.ConnectAsync($uri.DnsSafeHost,$uri.Port)
+            if ($attempt.Wait(1000) -and $client.Connected) { throw "Caddy admin port $AdminAddress is already in use." }
+        } catch {
+            if ($client.Connected) { throw }
+        } finally { $client.Dispose() }
+        if (-not $LogDirectory) { $LogDirectory = Join-Path ([IO.Path]::GetTempPath()) 'PSCaddy' }
+        $launchDir = Join-Path $LogDirectory ([guid]::NewGuid().ToString('N'))
+        $null = New-Item -ItemType Directory -Path $launchDir -Force
+        $launchDir = (Resolve-Path -LiteralPath $launchDir).ProviderPath
+        if ($PSCmdlet.ParameterSetName -eq 'Object') {
+            $path = Join-Path $launchDir 'caddy.json'
+            $Config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $path -Encoding utf8
         }
-        catch {
-            throw "Failed to start Caddy: $($_.Exception.Message)"
-        }
+        $stdout = Join-Path $launchDir 'stdout.log'
+        $stderr = Join-Path $launchDir 'stderr.log'
+        # Windows paths cannot contain quotation marks. Quote the single file argument;
+        # Start-Process combines ArgumentList into the native command line.
+        $arguments = 'run --config "' + $path + '"'
+        if ([IO.Path]::GetExtension($path) -ne '.json') { $arguments += ' --adapter caddyfile' }
+        $p = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+        try {
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            do {
+                $p.Refresh()
+                if ($p.HasExited) { throw "Caddy exited with code $($p.ExitCode). See $stderr" }
+                if (Test-PSCaddyAdminEndpointActive -AdminAddress $AdminAddress -TimeoutSec 1) {
+                    return [pscustomobject]@{ Status='Started'; ProcessId=$p.Id; CaddyPath=$exe; ConfigPath=$path; AdminAddress=$AdminAddress; LogDirectory=$launchDir }
+                }
+                Start-Sleep -Milliseconds 100
+            } while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec)
+            throw "Caddy was not ready within $TimeoutSec seconds. See $stderr"
+        } catch {
+            $p.Refresh()
+            if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
+            throw
+        } finally { $p.Dispose() }
     }
 }

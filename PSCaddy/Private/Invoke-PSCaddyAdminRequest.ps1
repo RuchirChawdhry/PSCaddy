@@ -63,6 +63,8 @@ function Invoke-PSCaddyAdminRequest {
         TimeoutSec  = $TimeoutSec
         ContentType = $ContentType
         ErrorAction = 'Stop'
+        NoProxy = $true
+        MaximumRedirection = 0
     }
 
     if ($Body -and $Method -ne 'GET' -and $Method -ne 'DELETE') {
@@ -82,3 +84,4 @@ function Invoke-PSCaddyAdminRequest {
         throw "Caddy admin API request failed: $($_.Exception.Message)"
     }
 }
+

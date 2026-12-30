@@ -38,7 +38,7 @@ function Test-PSCaddyAdminEndpointActive {
     try {
         $null = Invoke-RestMethod `
             -Uri "$baseUri/config/" `
-            -Method GET `
+            -Method GET -NoProxy -MaximumRedirection 0 `
             -TimeoutSec $TimeoutSec `
             -ErrorAction Stop
         return $true
@@ -47,3 +47,4 @@ function Test-PSCaddyAdminEndpointActive {
         return $false
     }
 }
+

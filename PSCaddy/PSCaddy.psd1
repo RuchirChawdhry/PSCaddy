@@ -6,7 +6,7 @@
     ModuleVersion     = '0.1.0'
 
     # ID used to uniquely identify this module
-    GUID              = 'a1b2c3d4-0000-4000-8000-000000000001'
+    GUID              = 'c96c1b8c-19e2-4afe-856c-7280e67273b3'
 
     # Author of this module
     Author            = 'PSCaddy'
@@ -30,6 +30,15 @@
         'Test-CaddyConfig'
         'ConvertTo-CaddyJson'
         'Format-CaddyConfig'
+        'Start-Caddy'
+        'Stop-Caddy'
+        'Reload-Caddy'
+        'Get-CaddyStatus'
+        'Get-CaddyConfig'
+        'Set-CaddyConfig'
+        'New-CaddyFileServerConfig'
+        'New-CaddyReverseProxyConfig'
+        'New-CaddyResponseConfig'
     )
 
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an explicit list if needed.
@@ -48,10 +57,8 @@
             Tags       = @('Caddy', 'WebServer', 'CLI', 'ReverseProxy')
 
             # A URL to the license for this module.
-            LicenseUri = 'https://github.com/pscaddy/PSCaddy/blob/main/LICENSE'
 
             # A URL to the main website for this project.
-            ProjectUri = 'https://github.com/pscaddy/PSCaddy'
 
             # A URL to an icon representing this module.
             # IconUri = ''
@@ -61,3 +68,4 @@
         }
     }
 }
+

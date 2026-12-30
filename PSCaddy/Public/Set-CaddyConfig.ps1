@@ -37,7 +37,7 @@
 function Set-CaddyConfig {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
         [object]$Config,
 
         [Parameter(Mandatory = $false)]
@@ -93,4 +93,5 @@ function Set-CaddyConfig {
     }
     }
 }
+
 

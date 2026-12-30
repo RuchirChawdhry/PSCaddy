@@ -3,25 +3,26 @@
     RootModule        = 'PSCaddy.psm1'
 
     # Version of this module.
-    ModuleVersion     = '0.1.0'
+    ModuleVersion     = '0.2.0'
 
     # ID used to uniquely identify this module
     GUID              = 'c96c1b8c-19e2-4afe-856c-7280e67273b3'
 
     # Author of this module
-    Author            = 'PSCaddy'
+    Author            = 'Ruchir Chawdhry'
 
     # Company or vendor of this module
     CompanyName       = 'PSCaddy'
 
     # Copyright statement for this module
-    Copyright         = '(c) PSCaddy. All rights reserved.'
+    Copyright         = '(c) 2026 Ruchir Chawdhry. MIT.'
 
     # Description of the functionality provided by this module
-    Description       = 'PowerShell wrapper for the official Caddy web server CLI (caddy.exe).'
+    Description       = 'PowerShell 7 module for Caddy 2 on Windows: server lifecycle, object-based configuration, file servers and reverse proxies.'
 
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '7.0'
+    CompatiblePSEditions = @('Core')
 
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an explicit list if needed.
     FunctionsToExport = @(
@@ -55,17 +56,18 @@
             # Tags applied to this module. These help with module discovery in online galleries.
             Tags       = @('Caddy', 'WebServer', 'CLI', 'ReverseProxy')
 
-            # A URL to the license for this module.
+            LicenseUri = 'https://github.com/RuchirChawdhry/PSCaddy/blob/main/LICENSE'
 
-            # A URL to the main website for this project.
+            ProjectUri = 'https://github.com/RuchirChawdhry/PSCaddy'
 
             # A URL to an icon representing this module.
             # IconUri = ''
 
             # ReleaseNotes of this module
-            ReleaseNotes = 'Initial module foundation: native CLI wrappers for caddy.exe.'
+            ReleaseNotes = 'v0.2: unified PowerShell object configuration, live updates, static file servers, reverse proxies and reliable Windows lifecycle.'
         }
     }
 }
+
 
 

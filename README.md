@@ -68,8 +68,20 @@ task test
 task dogfood
 ```
 
-The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. The project is not published yet.
+The bootstrap checks the SHA-256 digest of the official Windows binary. Local generated files and the test Caddy binary are ignored by Git. Download a versioned module ZIP from the [GitHub releases](https://github.com/RuchirChawdhry/PSCaddy/releases).
 
 [Caddy command line](https://caddyserver.com/docs/command-line) · [Caddy admin API](https://caddyserver.com/docs/api)
 
+
+
+
+## Repository layout
+
+- PSCaddy/: module manifest and public/private cmdlets.
+- scripts/: native Caddy bootstrap and release packaging.
+- 	ests/: verification and real loopback dogfooding.
+- docs/: architecture, checkpoints and guides.
+- wiki/: wiki source.
+
+[MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 

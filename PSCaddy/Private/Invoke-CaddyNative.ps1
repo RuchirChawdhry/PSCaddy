@@ -32,8 +32,11 @@ function Invoke-CaddyNative {
             throw 'Caddy CLI not found. Install caddy.exe and ensure it is on PATH, or pass -CaddyPath explicitly.'
         }
     }
-    elseif (-not (Test-Path -LiteralPath $resolvedPath -PathType Leaf)) {
-        throw "Specified CaddyPath does not exist: $resolvedPath"
+    # Resolve to an absolute path so a relative -CaddyPath works regardless
+    # of the child process working directory.
+    $resolvedPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($resolvedPath)
+    if (-not (Test-Path -LiteralPath $resolvedPath -PathType Leaf)) {
+        throw "Caddy executable not found: $resolvedPath"
     }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
@@ -49,9 +52,13 @@ function Invoke-CaddyNative {
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $psi
     [void] $process.Start()
-    $stdout = $process.StandardOutput.ReadToEnd()
-    $stderr = $process.StandardError.ReadToEnd()
+    # Read stdout and stderr concurrently: sequential ReadToEnd calls can
+    # deadlock if the child fills one stream buffer while we block on the other.
+    $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+    $stderrTask = $process.StandardError.ReadToEndAsync()
     $process.WaitForExit()
+    $stdout = $stdoutTask.GetAwaiter().GetResult()
+    $stderr = $stderrTask.GetAwaiter().GetResult()
     $exitCode = $process.ExitCode
     $process.Dispose()
 

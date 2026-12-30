@@ -3,8 +3,8 @@
     Validates a Caddy configuration file.
 
 .DESCRIPTION
-    Invokes `caddy validate --config <path>` and returns $true when the
-    configuration is valid. Throws a terminating error (with caddy's stderr)
+    Invokes `caddy validate --config <path>` — adding `--adapter caddyfile`
+    for non-.json paths — and returns $true when the configuration is valid. Throws a terminating error (with caddy's stderr)
     when validation fails or caddy exits nonzero.
     Follows https://caddyserver.com/docs/command-line#validate
 
@@ -31,6 +31,15 @@ function Test-CaddyConfig {
     }
 
     $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
-    Invoke-CaddyNative -ArgumentList @('validate', '--config', $resolved) -CaddyPath $CaddyPath | Out-Null
+
+    $arguments = @('validate', '--config', $resolved)
+    # Explicitly adapt non-JSON configs as Caddyfile; .json paths keep the
+    # default JSON handling (no --adapter json flag).
+    if ($resolved -notlike '*.json') {
+        $arguments += '--adapter'
+        $arguments += 'caddyfile'
+    }
+
+    Invoke-CaddyNative -ArgumentList $arguments -CaddyPath $CaddyPath | Out-Null
     return $true
 }
